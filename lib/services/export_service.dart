@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:file_saver/file_saver.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -25,12 +26,12 @@ class ExportService {
           ])),
     ];
     final bytes = utf8.encode('﻿${lines.join('\r\n')}');
-    return FileSaver.instance.saveFile(
+    return (await FileSaver.instance.saveAs(
       name: 'bao_cao_chi_tieu',
-      bytes: bytes,
+      bytes: Uint8List.fromList(bytes),
       fileExtension: 'csv',
       mimeType: MimeType.csv,
-    );
+    )) ?? '';
   }
 
   // ---------------- PDF ----------------
@@ -144,12 +145,12 @@ class ExportService {
     );
 
     final bytes = await doc.save();
-    return FileSaver.instance.saveFile(
+    return (await FileSaver.instance.saveAs(
       name: 'bao_cao_chi_tieu',
       bytes: bytes,
       fileExtension: 'pdf',
       mimeType: MimeType.pdf,
-    );
+    )) ?? '';
   }
 
   static pw.Widget _summaryBox(String label, double value, PdfColor color) {
